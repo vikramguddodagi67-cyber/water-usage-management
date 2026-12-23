@@ -1,0 +1,11 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Conservation Tips | AquaPulse SDG 6{% endblock %}
+{% block page_title %}Water Conservation Tips{% endblock %}
+
+{% block content %}
+  {% include "components/_tips_grid.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tips.js') }}"></script>
+{% endblock %}

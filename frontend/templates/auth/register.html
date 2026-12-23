@@ -1,0 +1,112 @@
+{% extends "base_public.html" %}
+{% block title %}Register | AquaPulse SDG 6{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card" style="max-width: 520px;">
+    <div class="auth-header">
+      <span class="sdg-pill">UN SDG 6 &middot; Clean Water</span>
+      <h1>Create Your Account</h1>
+      <p>Start tracking household meter readings and monthly water limits.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.register') }}" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input
+            class="form-control"
+            type="text"
+            id="full_name"
+            name="full_name"
+            value="{{ form_data.full_name }}"
+            placeholder="Aarav Sharma"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="household_name">Household / Unit Name</label>
+          <input
+            class="form-control"
+            type="text"
+            id="household_name"
+            name="household_name"
+            value="{{ form_data.household_name }}"
+            placeholder="Apt 4B"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input
+          class="form-control"
+          type="email"
+          id="email"
+          name="email"
+          value="{{ form_data.email }}"
+          placeholder="aarav@example.com"
+          required
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="monthly_limit_liters">Monthly Water Usage Limit (Liters)</label>
+        <input
+          class="form-control"
+          type="number"
+          id="monthly_limit_liters"
+          name="monthly_limit_liters"
+          value="{{ form_data.monthly_limit_liters }}"
+          min="1"
+          step="50"
+          required
+        />
+        <span class="form-hint">Alerts trigger at 85% warning and when usage exceeds 100%.</span>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input
+            class="form-control"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Min. 6 characters"
+            minlength="6"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <input
+            class="form-control"
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            placeholder="Repeat password"
+            minlength="6"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.35rem;">
+        Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

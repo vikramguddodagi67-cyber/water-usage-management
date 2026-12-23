@@ -1,0 +1,233 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Admin Console | AquaPulse SDG 6{% endblock %}
+{% block page_title %}Admin Monitoring Console{% endblock %}
+
+{% block content %}
+<section class="kpi-grid" aria-label="System-Wide Metrics">
+  <article class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Registered Users</span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ metrics.total_users }}</div>
+    <div class="kpi-foot">{{ metrics.active_users }} active accounts</div>
+  </article>
+
+  <article class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Total System Water</span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ "{:,.1f}".format(metrics.total_consumption) }} L</div>
+    <div class="kpi-foot">All recorded households combined</div>
+  </article>
+
+  <article class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Current Month System</span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ "{:,.1f}".format(metrics.current_month_consumption) }} L</div>
+    <div class="kpi-foot">Month-to-date aggregate</div>
+  </article>
+
+  <article class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Users Over Limit</span>
+    </div>
+    <div class="kpi-value tabular-nums" style="color: {% if metrics.users_over_limit > 0 %}var(--danger-text){% else %}var(--success-text){% endif %};">
+      {{ metrics.users_over_limit }}
+    </div>
+    <div class="kpi-foot">{{ metrics.unacked_alerts_count }} unread system alerts</div>
+  </article>
+</section>
+
+<section class="charts-grid">
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">System-Wide Monthly Consumption</h2>
+        <p class="card-subtitle">Total liters consumed across all monitored users</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box">
+        <canvas id="adminMonthlyChart"></canvas>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Top Consumers (Current Month)</h2>
+        <p class="card-subtitle">Highest water usage households this month</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-box">
+        <canvas id="adminTopUsersChart"></canvas>
+      </div>
+    </div>
+  </article>
+</section>
+
+<article class="card" style="margin-bottom: 1.25rem;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">User Management &amp; Quota Controls</h2>
+      <p class="card-subtitle">Monitor household usage, adjust monthly water limits, and manage account status</p>
+    </div>
+    <form method="get" action="{{ url_for('admin.index') }}" style="display: flex; gap: 0.5rem;">
+      <input
+        class="form-control"
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Search name, email, unit..."
+        style="width: 220px;"
+      />
+      <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+      {% if search %}
+        <a href="{{ url_for('admin.index') }}" class="btn btn-ghost btn-sm">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User / Household</th>
+          <th>Role</th>
+          <th>This Month</th>
+          <th>Total Usage</th>
+          <th>Monthly Limit</th>
+          <th>Status</th>
+          <th>Manage Account</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if metrics.users %}
+          {% for u in metrics.users %}
+            <tr>
+              <td>
+                <strong>{{ u.full_name }}</strong>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">{{ u.email }} &middot; {{ u.household_name }}</div>
+              </td>
+              <td>
+                <span class="badge {% if u.role == 'admin' %}badge-info{% else %}badge-neutral{% endif %}">
+                  {{ u.role|title }}
+                </span>
+              </td>
+              <td class="tabular-nums">
+                <strong>{{ "{:,.1f}".format(u.current_month_consumption) }} L</strong>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">{{ u.usage_pct }}% of limit</div>
+              </td>
+              <td class="tabular-nums">{{ "{:,.1f}".format(u.total_consumption) }} L</td>
+              <td>
+                <form method="post" action="{{ url_for('admin.update_user_limit', user_id=u.id) }}" style="display: flex; gap: 0.35rem; align-items: center;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input
+                    class="form-control tabular-nums"
+                    type="number"
+                    name="monthly_limit_liters"
+                    value="{{ "%.0f"|format(u.monthly_limit_liters) }}"
+                    min="1"
+                    step="50"
+                    style="width: 105px; padding: 0.38rem 0.5rem;"
+                  />
+                  <button type="submit" class="btn btn-sm btn-secondary">Save</button>
+                </form>
+              </td>
+              <td>
+                {% if not u.is_active %}
+                  <span class="badge badge-neutral">Inactive</span>
+                {% elif u.status == 'exceeded' %}
+                  <span class="badge badge-danger">Over Limit</span>
+                {% elif u.status == 'warning' %}
+                  <span class="badge badge-warning">Near Limit</span>
+                {% else %}
+                  <span class="badge badge-success">Normal</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if u.id != current_user.id %}
+                  <form method="post" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn btn-sm {% if u.is_active %}btn-danger-outline{% else %}btn-secondary{% endif %}">
+                      {{ "Deactivate" if u.is_active else "Activate" }}
+                    </button>
+                  </form>
+                {% else %}
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Current Admin</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              No matching users found.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Recent System Alerts</h2>
+      <p class="card-subtitle">Latest limit warning and exceedance alerts across households</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Type</th>
+          <th>Alert Details</th>
+          <th>State</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if metrics.recent_alerts %}
+          {% for a in metrics.recent_alerts %}
+            <tr>
+              <td>
+                <strong>{{ a.full_name }}</strong>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">{{ a.household_name }}</div>
+              </td>
+              <td>
+                <span class="badge {% if a.alert_type == 'exceeded' %}badge-danger{% else %}badge-warning{% endif %}">
+                  {{ a.alert_type|title }}
+                </span>
+              </td>
+              <td>{{ a.message }}</td>
+              <td>
+                <span class="badge {% if a.is_acknowledged %}badge-neutral{% else %}badge-info{% endif %}">
+                  {{ "Acknowledged" if a.is_acknowledged else "Active" }}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="4" style="text-align: center; padding: 1.75rem; color: var(--text-muted);">
+              No limit alerts have been triggered yet.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<script id="adminChartData" type="application/json">{{ metrics.charts | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

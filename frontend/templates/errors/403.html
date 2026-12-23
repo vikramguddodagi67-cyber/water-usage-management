@@ -1,0 +1,14 @@
+{% extends "base_public.html" %}
+{% block title %}Access Denied | AquaPulse{% endblock %}
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card" style="text-align: center;">
+    <span class="badge badge-danger">403 Forbidden</span>
+    <h1 style="margin: 0.85rem 0 0.5rem;">Administrator Access Required</h1>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+      You do not have permission to view this page.
+    </p>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">Return to Dashboard</a>
+  </div>
+</section>
+{% endblock %}

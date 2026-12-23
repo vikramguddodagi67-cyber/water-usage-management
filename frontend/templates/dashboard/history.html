@@ -1,0 +1,115 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Usage History | AquaPulse SDG 6{% endblock %}
+{% block page_title %}Water Usage History{% endblock %}
+
+{% block content %}
+<div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+  <article class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Filtered Readings</span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ readings|length }}</div>
+    <div class="kpi-foot">Matching current filter criteria</div>
+  </article>
+
+  <article class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Filtered Total Consumption</span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ "{:,.2f}".format(filtered_total) }} L</div>
+    <div class="kpi-foot">Sum of displayed entries</div>
+  </article>
+
+  <article class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Average Per Reading</span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ "{:,.2f}".format(filtered_avg) }} L</div>
+    <div class="kpi-foot">Mean consumption per entry</div>
+  </article>
+</div>
+
+<article class="card" style="margin-bottom: 1.25rem;">
+  <div class="card-body">
+    <form method="get" action="{{ url_for('readings.history') }}" class="toolbar">
+      <div class="form-group" style="min-width: 170px;">
+        <label class="form-label" for="start_date">From Date</label>
+        <input class="form-control" type="date" id="start_date" name="start_date" value="{{ start_date }}" />
+      </div>
+
+      <div class="form-group" style="min-width: 170px;">
+        <label class="form-label" for="end_date">To Date</label>
+        <input class="form-control" type="date" id="end_date" name="end_date" value="{{ end_date }}" />
+      </div>
+
+      <div class="form-group" style="flex: 1; min-width: 200px;">
+        <label class="form-label" for="q">Search Notes / Date</label>
+        <input class="form-control" type="text" id="q" name="q" value="{{ query }}" placeholder="Search notes or YYYY-MM..." />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Apply Filter</button>
+      <a href="{{ url_for('readings.history') }}" class="btn btn-secondary">Reset</a>
+      <a href="{{ url_for('readings.export_csv', start_date=start_date, end_date=end_date) }}" class="btn btn-secondary">
+        Export CSV
+      </a>
+    </form>
+  </div>
+</article>
+
+<article class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Meter Reading Log</h2>
+      <p class="card-subtitle">Chronological record of water meter readings and calculated usage</p>
+    </div>
+    <a href="{{ url_for('readings.new_reading') }}" class="btn btn-primary btn-sm">+ Log New Reading</a>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Previous Reading (L)</th>
+          <th>Current Reading (L)</th>
+          <th>Consumption (L)</th>
+          <th>Notes</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if readings %}
+          {% for r in readings %}
+            <tr>
+              <td class="tabular-nums"><strong>{{ r.reading_date }}</strong></td>
+              <td class="tabular-nums">{{ "{:,.2f}".format(r.previous_reading) }}</td>
+              <td class="tabular-nums">{{ "{:,.2f}".format(r.current_reading) }}</td>
+              <td>
+                <span class="badge badge-info tabular-nums">{{ "{:,.2f}".format(r.consumption_liters) }} L</span>
+              </td>
+              <td>{{ r.notes or "—" }}</td>
+              <td style="text-align: right;">
+                <form
+                  method="post"
+                  action="{{ url_for('readings.delete_reading', reading_id=r.id) }}"
+                  class="confirm-delete-form"
+                  style="display: inline;"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-danger-outline">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 2.25rem; color: var(--text-muted);">
+              No water meter readings match your filter.
+              <a href="{{ url_for('readings.new_reading') }}">Add a meter reading</a>.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base_public.html" %}
+{% block title %}Water Conservation Tips | AquaPulse SDG 6{% endblock %}
+
+{% block content %}
+<section class="section-block" style="padding-top: 2.5rem;">
+  <div class="container">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+      <div>
+        <span class="sdg-pill">UN SDG 6 &middot; Actionable Conservation</span>
+        <h1 style="margin: 0.6rem 0 0.25rem; font-size: 1.9rem;">Water Conservation Tips</h1>
+        <p style="margin: 0; color: var(--text-muted);">
+          Practical steps to lower household consumption and protect freshwater resources.
+        </p>
+      </div>
+      {% if not current_user %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Start Tracking Your Usage</a>
+      {% endif %}
+    </div>
+
+    {% include "components/_tips_grid.html" %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tips.js') }}"></script>
+{% endblock %}

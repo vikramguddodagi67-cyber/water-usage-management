@@ -1,0 +1,144 @@
+{% extends "base_public.html" %}
+{% block title %}AquaPulse | Water Usage Tracking & Management (SDG 6){% endblock %}
+
+{% block content %}
+<section class="hero-section" id="overview">
+  <div class="container hero-grid">
+    <div>
+      <span class="sdg-pill">UN SDG 6 &middot; Clean Water &amp; Sanitation</span>
+      <h1 class="hero-title">
+        Smart Water Usage <span>Tracking &amp; Conservation</span> for Every Household
+      </h1>
+      <p class="hero-desc">
+        Record water meter readings, automatically calculate daily and monthly consumption, visualize usage trends with interactive charts, and receive instant limit alerts to eliminate water waste.
+      </p>
+      <div class="hero-cta">
+        {% if current_user %}
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary btn-lg">Open Dashboard</a>
+          <a href="{{ url_for('readings.new_reading') }}" class="btn btn-secondary btn-lg">Log Meter Reading</a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Create Free Account</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">Sign In</a>
+        {% endif %}
+      </div>
+
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-val">Real-Time</span>
+          <span class="hero-stat-lbl">Consumption calculation</span>
+        </div>
+        <div>
+          <span class="hero-stat-val">Threshold</span>
+          <span class="hero-stat-lbl">Automated usage alerts</span>
+        </div>
+        <div>
+          <span class="hero-stat-val">SDG 6</span>
+          <span class="hero-stat-lbl">Sustainable water targets</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-preview-card" aria-label="Dashboard Preview">
+      <div class="preview-header">
+        <div>
+          <strong style="font-size: 0.95rem;">Monthly Water Overview</strong>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Live KPI Snapshot</div>
+        </div>
+        <span class="badge badge-success">Within Limit</span>
+      </div>
+
+      <div class="preview-kpi-grid">
+        <div class="preview-kpi">
+          <small>Current Month</small>
+          <strong class="tabular-nums">2,140 L</strong>
+        </div>
+        <div class="preview-kpi">
+          <small>Monthly Limit</small>
+          <strong class="tabular-nums">3,000 L</strong>
+        </div>
+        <div class="preview-kpi">
+          <small>Daily Average</small>
+          <strong class="tabular-nums">107 L/day</strong>
+        </div>
+        <div class="preview-kpi">
+          <small>Total Tracked</small>
+          <strong class="tabular-nums">14,820 L</strong>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted);">
+        <span>Monthly Quota Used</span>
+        <strong style="color: var(--blue-700);">71.3%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 71.3%;"></div>
+      </div>
+      <p style="margin: 0.65rem 0 0; font-size: 0.8rem; color: var(--text-muted);">
+        Automatic alerts trigger at 85% warning and 100% limit exceeded.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" id="features">
+  <div class="container">
+    <div class="section-heading">
+      <span class="sdg-pill">Platform Capabilities</span>
+      <h2>Everything Needed to Monitor &amp; Reduce Water Waste</h2>
+      <p>
+        Designed with a modular Flask backend, MySQL-ready data layer, and responsive white-and-blue SaaS interface.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+        </div>
+        <h3>Interactive Analytics Dashboard</h3>
+        <p>Track total consumption, current month usage, daily averages, and monthly Chart.js trends from one clean view.</p>
+      </article>
+
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+        </div>
+        <h3>Smart Meter Reading Form</h3>
+        <p>Automatically pre-fills previous meter readings, computes consumption live as you type, and validates entries server-side.</p>
+      </article>
+
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <h3>Limit Alerts &amp; Thresholds</h3>
+        <p>Configure monthly water usage limits and receive immediate warning and limit-exceeded alerts on your dashboard.</p>
+      </article>
+
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        </div>
+        <h3>Searchable History &amp; CSV Export</h3>
+        <p>Filter past readings by date range or notes, review historical usage, and export reports as CSV with one click.</p>
+      </article>
+
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+        </div>
+        <h3>SDG 6 Conservation Guide</h3>
+        <p>Explore practical water-saving habits by category and calculate estimated monthly water savings.</p>
+      </article>
+
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <h3>Admin Monitoring Console</h3>
+        <p>Administrators can oversee system-wide consumption, spot households exceeding quotas, and adjust user limits.</p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

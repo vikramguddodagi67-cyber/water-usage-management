@@ -1,0 +1,14 @@
+{% extends "base_public.html" %}
+{% block title %}Page Not Found | AquaPulse{% endblock %}
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card" style="text-align: center;">
+    <span class="badge badge-info">404 Not Found</span>
+    <h1 style="margin: 0.85rem 0 0.5rem;">Page Not Found</h1>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+      The requested page could not be found.
+    </p>
+    <a href="{{ url_for('public.landing') }}" class="btn btn-primary">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

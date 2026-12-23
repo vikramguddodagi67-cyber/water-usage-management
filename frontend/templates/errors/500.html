@@ -1,0 +1,14 @@
+{% extends "base_public.html" %}
+{% block title %}Server Error | AquaPulse{% endblock %}
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card" style="text-align: center;">
+    <span class="badge badge-danger">500 Server Error</span>
+    <h1 style="margin: 0.85rem 0 0.5rem;">Something Went Wrong</h1>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+      An unexpected server error occurred. Please try again shortly.
+    </p>
+    <a href="{{ url_for('public.landing') }}" class="btn btn-primary">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

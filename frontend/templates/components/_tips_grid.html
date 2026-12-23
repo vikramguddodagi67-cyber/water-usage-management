@@ -1,0 +1,49 @@
+<div class="card" style="margin-bottom: 1.25rem;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">SDG 6 Water Savings Estimator</h2>
+      <p class="card-subtitle">Select conservation actions below to estimate potential daily and monthly water savings.</p>
+    </div>
+    <div style="text-align: right;">
+      <span class="badge badge-info">Estimated Monthly Savings</span>
+      <div class="tabular-nums" style="font-size: 1.35rem; font-weight: 700; color: var(--blue-700); margin-top: 0.25rem;" id="estimatedMonthlySavings">
+        0 L / month
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="tips-filter-bar" id="tipsFilterBar">
+      <button type="button" class="filter-chip active" data-category="all">All Categories</button>
+      {% for cat in categories %}
+        <button type="button" class="filter-chip" data-category="{{ cat }}">{{ cat }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="tips-grid" id="tipsGrid">
+      {% for tip in tips %}
+        <article class="card tip-card" data-category="{{ tip.category }}">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+            <span class="badge badge-info">{{ tip.category }}</span>
+            <span class="badge {% if tip.impact == 'Critical' %}badge-danger{% elif tip.impact == 'High' %}badge-success{% else %}badge-neutral{% endif %}">
+              {{ tip.impact }} Impact
+            </span>
+          </div>
+          <h3>{{ tip.title }}</h3>
+          <p>{{ tip.summary }}</p>
+          <ul class="tip-steps">
+            {% for step in tip.steps %}
+              <li>{{ step }}</li>
+            {% endfor %}
+          </ul>
+          <div class="tip-footer">
+            <span>Saves ~{{ tip.savings_liters_day }} L / day</span>
+            <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+              <input type="checkbox" class="tip-savings-checkbox" data-daily-liters="{{ tip.savings_liters_day }}" />
+              <span>Commit</span>
+            </label>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</div>
