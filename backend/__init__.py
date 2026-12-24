@@ -39,9 +39,9 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     app.before_request(load_logged_in_user)
     app.teardown_appcontext(close_db)
 
-    # Initialize local SQLite tables automatically on startup if using SQLite
+    # Initialize database tables automatically on startup (idempotent for SQLite and MySQL)
     with app.app_context():
-        if app.config["DB_BACKEND"] == "sqlite":
+        if app.config["DB_BACKEND"] in ("sqlite", "mysql"):
             init_db(app)
 
     # Expose template helpers consistently across all pages

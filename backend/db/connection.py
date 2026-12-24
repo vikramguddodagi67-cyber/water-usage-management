@@ -180,9 +180,28 @@ def init_db(app=None) -> None:
         ]
         adapter = get_db()
         cursor = adapter.conn.cursor()
+        lock_acquired = False
         try:
-            for statement in statements:
-                cursor.execute(statement)
-            adapter.conn.commit()
+            # Serialize concurrent startup initialization across Gunicorn workers
+            cursor.execute("SELECT GET_LOCK('water_usage_init_db', 30)")
+            lock_row = cursor.fetchone()
+            lock_acquired = bool(lock_row and lock_row[0] == 1)
+
+            cursor.execute("SHOW TABLES")
+            existing_tables = {
+                (row[0].decode("utf-8") if isinstance(row[0], (bytes, bytearray)) else str(row[0])).lower()
+                for row in cursor.fetchall()
+            }
+            required_tables = {"users", "meter_readings", "alerts"}
+            if not required_tables.issubset(existing_tables):
+                for statement in statements:
+                    cursor.execute(statement)
+                adapter.conn.commit()
         finally:
+            if lock_acquired:
+                try:
+                    cursor.execute("SELECT RELEASE_LOCK('water_usage_init_db')")
+                    cursor.fetchone()
+                except Exception:
+                    pass
             cursor.close()
