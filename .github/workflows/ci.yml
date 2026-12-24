@@ -39,7 +39,7 @@ jobs:
         run: python -m compileall -q backend wsgi.py
 
       - name: Run pytest suite
-        run: pytest -v
+        run: python -m pytest -v
 
   docker-build:
     name: Docker Build & Compose Validation
@@ -86,5 +86,6 @@ jobs:
           echo "Container health check failed."
           docker logs "$CONTAINER_ID"
           exit 1
+
 
 
