@@ -1,7 +1,7 @@
 name: CI
 
 on:
-  push:q2
+  push:
     branches:
       - main
   pull_request:
@@ -86,3 +86,5 @@ jobs:
           echo "Container health check failed."
           docker logs "$CONTAINER_ID"
           exit 1
+
+
