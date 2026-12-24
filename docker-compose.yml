@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your env file}
+      MYSQL_DATABASE: ${DB_NAME:-water_usage_db}
+      MYSQL_USER: ${DB_USER:-water_app_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your env file}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 --protocol=TCP -u root --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - water_net
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    environment:
+      FLASK_APP: wsgi.py
+      FLASK_ENV: production
+      FLASK_DEBUG: "0"
+      APP_PORT: "5000"
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in your env file}
+      DB_BACKEND: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-water_usage_db}
+      DB_USER: ${DB_USER:-water_app_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your env file}
+      DEFAULT_MONTHLY_LIMIT_LITERS: ${DEFAULT_MONTHLY_LIMIT_LITERS:-3000}
+      ALERT_WARNING_THRESHOLD_PCT: ${ALERT_WARNING_THRESHOLD_PCT:-85}
+    command:
+      - sh
+      - -c
+      - flask --app wsgi init-db && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 4 --timeout 60 --access-logfile - --error-logfile - wsgi:app
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - water_net
+
+volumes:
+  mysql_data:
+
+networks:
+  water_net:
+    driver: bridge

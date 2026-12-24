@@ -166,9 +166,14 @@ def init_db(app=None) -> None:
 
     if backend == "mysql":
         schema_path = Path(target_app.root_path).parent / "database" / "schema.sql"
+        raw_lines = [
+            line
+            for line in schema_path.read_text(encoding="utf-8").splitlines()
+            if not line.strip().startswith("--")
+        ]
         statements = [
             stmt.strip()
-            for stmt in schema_path.read_text(encoding="utf-8").split(";")
+            for stmt in "\n".join(raw_lines).split(";")
             if stmt.strip()
             and not stmt.strip().upper().startswith("CREATE DATABASE")
             and not stmt.strip().upper().startswith("USE ")

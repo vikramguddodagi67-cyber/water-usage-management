@@ -1,0 +1,41 @@
+# Git & Metadata
+.git
+.gitignore
+.gitattributes
+
+# Environment files & secrets (never bake into image)
+.env
+.env.*
+
+# Virtual environments & Python caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Local runtime & SQLite databases
+instance/
+*.db
+*.sqlite3
+
+# Tests, logs & coverage
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# Documentation & container config
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
